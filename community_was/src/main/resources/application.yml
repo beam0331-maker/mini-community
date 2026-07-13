@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: community-was
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/community?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:community_app}
+    password: ${DB_PASSWORD:changeme}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # 개발 가이드 8.2 - DB 장애 시 WAS 스레드 전체가 물려 죽지 않도록 커넥션 풀/타임아웃을 명시적으로 제한한다.
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 3000
+      validation-timeout: 3000
+      max-lifetime: 1800000
+      idle-timeout: 600000
+
+  jpa:
+    hibernate:
+      # 개발 가이드 v9.0 "남은 이슈 항목"에 DB 마이그레이션 도구 도입이 아직 미정으로 명시되어 있어,
+      # MVP 단계에서는 Flyway/Liquibase 대신 Hibernate가 엔티티 매핑 기준으로 스키마를 관리한다.
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.time_zone: Asia/Seoul
+    show-sql: false
+
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+        one-indexed-parameters: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 개발 가이드 9.4 - health/info 이외의 Actuator 엔드포인트(/env, /beans 등)는 노출하지 않는다.
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      # API 명세서 v3.0 3.3 - readiness 응답에 components.db 상태를 포함해야 하므로 상세 정보를 노출한다.
+      # health/liveness/readiness/info 외 엔드포인트는 위 exposure.include에서 이미 차단된다.
+      show-details: always
+      group:
+        readiness:
+          include: readinessState,db
+        liveness:
+          include: livenessState
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+    db:
+      enabled: true
+
+# 개발 가이드 9.1 - JWT Secret은 k8s Secret(환경변수)으로 주입한다. 아래 기본값은 로컬 개발 편의용이며 운영에서는 반드시 JWT_SECRET 환경변수로 덮어써야 한다.
+jwt:
+  secret: ${JWT_SECRET:local-dev-only-secret-key-please-override-in-production-env-0123456789}
+  access-token-validity-seconds: ${JWT_ACCESS_TOKEN_VALIDITY_SECONDS:3600}
+  refresh-token-validity-seconds: ${JWT_REFRESH_TOKEN_VALIDITY_SECONDS:1209600}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  # 개발 가이드 9.2 - 로그인/회원가입 Rate Limiting 및 계정 잠금 정책
+  rate-limit:
+    login:
+      capacity: 5
+      window-seconds: 60
+    signup:
+      capacity: 5
+      window-seconds: 60
+  account-lock:
+    max-failed-attempts: 5
+    lock-duration-seconds: 300
+  idempotency:
+    ttl-hours: 24

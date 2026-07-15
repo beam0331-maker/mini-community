@@ -19,6 +19,7 @@ community_db/sql/02_create_app_user.sql.local
 
 # Claude Code 로컬 설정 (개인 permission 등, 협업자와 공유 불필요)
 .claude/
+CLAUDE.md
 
 # OS/에디터
 .DS_Store

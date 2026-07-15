@@ -30,8 +30,8 @@ Pod 형태로 배포되는 것을 전제로 설계되었습니다.
 
 ```sql
 CREATE DATABASE community CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'community_app'@'%' IDENTIFIED BY '원하는_비밀번호';
-GRANT ALL PRIVILEGES ON community.* TO 'community_app'@'%';
+CREATE USER 'beam'@'%' IDENTIFIED BY '원하는_비밀번호';
+GRANT ALL PRIVILEGES ON community.* TO 'beam'@'%';
 ```
 
 ### 2. 환경변수 설정 (로컬 개발용 기본값 있음, 운영에서는 반드시 재정의)
@@ -39,7 +39,7 @@ GRANT ALL PRIVILEGES ON community.* TO 'community_app'@'%';
 | 변수 | 기본값(로컬) | 설명 |
 |---|---|---|
 | `DB_URL` | `jdbc:mysql://localhost:3306/community?...` | MySQL 접속 URL |
-| `DB_USERNAME` | `community_app` | DB 계정 |
+| `DB_USERNAME` | `beam` | DB 계정 |
 | `DB_PASSWORD` | `changeme` | DB 비밀번호 |
 | `JWT_SECRET` | 로컬 전용 더미 값 | JWT 서명 키. **운영 배포 전 반드시 k8s Secret으로 교체** |
 | `JWT_ACCESS_TOKEN_VALIDITY_SECONDS` | `3600`(1시간) | Access Token 만료 시간 |

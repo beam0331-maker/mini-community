@@ -27,12 +27,12 @@ community_db/
 
 ## 사용법
 
-1. `sql/02_create_app_user.sql`의 `<강력한_비밀번호로_교체>`를 실제 비밀번호로 바꾼다. 이 값은 이후 k8s Secret(`community-app-secret`의 `DB_PASSWORD`)과 동일해야 한다.
-2. DB 전담 VM(예: `192.168.0.50` 고정 IP)에 이 폴더를 옮긴 뒤 실행:
+1. DB 전담 VM(예: `192.168.0.50` 고정 IP)에 이 폴더를 옮긴 뒤 실행:
    ```bash
    chmod +x scripts/*.sh
    ./scripts/setup_vm.sh
    ```
+2. 스크립트가 `mysql_secure_installation` 완료 여부를 먼저 물어보고(직접 실행 필요), 이후 `beam` 계정 비밀번호를 화면에 표시되지 않는 방식으로 입력받는다. 이 값은 `sql/02_create_app_user.sql`(git 추적 대상, `<강력한_비밀번호로_교체>` placeholder 그대로 유지됨)을 직접 수정하지 않고 임시 파일에서만 치환해 실행한 뒤 즉시 삭제하므로, **실제 비밀번호가 git 이력에 남지 않는다**. 이 값은 이후 k8s Secret(`community-app-secret`의 `DB_PASSWORD`)과 동일해야 한다.
 3. `scripts/setup_firewall.sh`는 기본값으로 `192.168.0.0/24`만 3306을 허용한다. 실제 k8s 노드 대역이 다르면 인자로 넘긴다:
    ```bash
    ./scripts/setup_firewall.sh 10.0.0.0/24
@@ -41,4 +41,5 @@ community_db/
 ## 절대 하지 말 것
 
 - ipTime 공유기에서 3306을 외부로 포트포워딩하지 않는다 (개발 가이드 0장 정책 #4).
-- 애플리케이션 계정으로 `root`를 쓰지 않는다 — `community_app` 계정도 `community` 스키마 범위로만 권한을 준다 (개발 가이드 9.6).
+- 애플리케이션 계정으로 `root`를 쓰지 않는다 — `beam` 계정도 `community` 스키마 범위로만 권한을 준다 (개발 가이드 9.6).
+- `sql/02_create_app_user.sql`을 실제 비밀번호로 직접 수정한 뒤 커밋하지 않는다 — `setup_vm.sh`가 임시 파일 치환 방식으로 처리하므로 이 파일을 손으로 고칠 필요가 없다.

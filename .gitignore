@@ -7,6 +7,7 @@ community_was/HELP.md
 # community_web (Vite/Vue)
 community_web/node_modules/
 community_web/dist/
+MD files/
 
 # 민감정보 — 절대 커밋 금지
 **/*.env

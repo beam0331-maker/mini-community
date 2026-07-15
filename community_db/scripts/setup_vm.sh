@@ -19,13 +19,22 @@ echo "[3/5] bind-address 설정 적용"
 sudo cp "${DB_DIR}/config/mysqld-bind-address.cnf" /etc/mysql/mysql.conf.d/mysqld-bind-address.cnf
 sudo systemctl restart mysql
 
-echo "[4/5] 스키마 및 전용 계정 생성 (root 비밀번호 입력 필요)"
-echo "      02_create_app_user.sql의 <강력한_비밀번호로_교체>를 먼저 실제 값으로 바꿔둘 것"
+echo "[4/5] 스키마 및 전용 계정(beam) 생성 (root 비밀번호 입력 필요)"
 mysql -u root -p < "${DB_DIR}/sql/01_create_database.sql"
-mysql -u root -p < "${DB_DIR}/sql/02_create_app_user.sql"
+
+# beam 계정 비밀번호는 화면에 표시되지 않게 입력받아, 추적 대상 SQL 파일은 건드리지 않고
+# 임시 파일에서만 치환한 뒤 즉시 삭제한다 (git 이력에 실제 비밀번호가 남지 않도록).
+read -rsp "beam 계정 비밀번호를 입력하세요 (입력값은 표시되지 않음): " APP_DB_PASSWORD
+echo
+TMP_SQL="$(mktemp)"
+trap 'rm -f "${TMP_SQL}"' EXIT
+sed "s/<강력한_비밀번호로_교체>/${APP_DB_PASSWORD}/" "${DB_DIR}/sql/02_create_app_user.sql" > "${TMP_SQL}"
+mysql -u root -p < "${TMP_SQL}"
+rm -f "${TMP_SQL}"
+
 mysql -u root -p < "${DB_DIR}/sql/03_schema.sql"
 
 echo "[5/5] 방화벽 설정 (k8s 노드 사설 대역만 3306 허용)"
 "${SCRIPT_DIR}/setup_firewall.sh"
 
-echo "완료. community_app 계정으로 접속 테스트: mysql -u community_app -p -h 127.0.0.1 community"
+echo "완료. beam 계정으로 접속 테스트: mysql -u beam -p -h 127.0.0.1 community"
